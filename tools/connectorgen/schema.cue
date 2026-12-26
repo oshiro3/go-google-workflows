@@ -5,5 +5,4 @@
 	args?:     {...}
 	body?:     _
 	response?: _
-	waits:     bool | *false
 }

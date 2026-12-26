@@ -76,7 +76,6 @@ methods: {
 		call:  "googleapis.sample.v1.projects.things.create"
 		args: parent!: string
 		body:  #CreateRequest
-		waits: true
 	}
 }
 
@@ -105,8 +104,6 @@ func TestGenerate(t *testing.T) {
 		"if c.PageSize != nil {\n\t\targs[\"page_size\"] = c.PageSize",
 		"Body            any // body, required",
 		"ResultType: typeThing,",
-		"Waits:  true,",
-		"// The call waits for the long-running operation to finish.",
 		`typeCreateRequest = new(wf.Type)`,
 		`{Name: "thing", Required: true, Type: typeThing}`, // a definition in another file
 		`{Name: "connector_params", Type: wf.ConnectorParamsType}`,

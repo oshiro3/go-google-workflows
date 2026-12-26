@@ -47,7 +47,6 @@ Connector methods are defined in CUE by hand and the Go code is generated from i
    - `args`: path and query parameters only. `body` and `connector_params` are reserved.
    - Required `!`, optional `?`. Enum → `"A" | "B"`. `additionalProperties` → `[string]: T`. Array → `[...T]`. `integer` → `int`, `number` → `number`, `string` (including int64 and byte formats) → `string`, `any` → `_`.
    - Leave out fields that the server fills in: `readOnly` in Discovery, or described as not to be set by the caller.
-   - `waits: true` when the method's page in the connector reference (`https://docs.cloud.google.com/workflows/docs/reference/googleapis/<service>/<version>/<resource>/<method>`) says "This method waits". Do not infer it from the response type: `executions.create` waits but returns an `Execution`.
    - Name definitions after the Discovery schema (`#PubsubMessage`). When one schema is both a request and a response, define the response under its own name with the readOnly fields, and the request as `<Name>Input` without them (`#Execution` and `#ExecutionInput`).
    - A field whose description starts with "Required." is required even when Discovery does not mark it.
 
@@ -81,4 +80,4 @@ Connector methods are defined in CUE by hand and the Go code is generated from i
 
 5. **Add a test** in `connector_test.go` for a method that is new or has unusual types: the emitted YAML and at least one argument violation.
 
-6. **Report** to the user which methods and types were added, the Discovery URL and the date it was checked, and any fields left out (readOnly) or judgment calls (`waits`, types written as `_`).
+6. **Report** to the user which methods and types were added, the Discovery URL and the date it was checked, and any fields left out (readOnly) or judgment calls (such as types written as `_`).

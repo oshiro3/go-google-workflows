@@ -9,7 +9,6 @@ methods: TransferJobsRun: {
 	}
 	body:     #RunTransferJobRequest
 	response: #Operation
-	waits:    true
 }
 
 #RunTransferJobRequest: {

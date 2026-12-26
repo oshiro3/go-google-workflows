@@ -95,17 +95,13 @@ type CallNode struct {
 	args   []argNode
 	result string
 	sub    *SubworkflowNode
-	// resultType and waits come from a connector definition.
+	// resultType comes from a connector definition.
 	resultType *Type
-	waits      bool
 }
 
 // Kind returns the kind of the callee. It is 0 for a subworkflow.
 func (n *CallNode) Kind() CallKind { return n.kind }
 func (n *CallNode) Name() string   { return n.name }
-
-// Waits reports whether a connector call waits for a long-running operation to finish.
-func (n *CallNode) Waits() bool    { return n.waits }
 func (n *CallNode) Result() string { return n.result }
 
 // Subworkflow returns the called subworkflow, or nil when the callee is not a subworkflow.

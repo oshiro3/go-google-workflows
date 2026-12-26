@@ -5,7 +5,6 @@ package storagetransfer
 import wf "github.com/oshiro3/go-google-workflows"
 
 // TransferJobsRun calls googleapis.storagetransfer.v1.transferJobs.run.
-// The call waits for the long-running operation to finish.
 type TransferJobsRun struct {
 	JobName         any // jobName, required
 	Body            any // body, required
@@ -34,7 +33,6 @@ func (c TransferJobsRun) CallSpec() wf.CallSpec {
 		Result:     c.Result,
 		Params:     paramsTransferJobsRun,
 		ResultType: typeOperation,
-		Waits:      true,
 	}
 }
 

@@ -97,21 +97,8 @@ func TestConnectorArgumentChecks(t *testing.T) {
 	}
 }
 
-func TestConnectorWaits(t *testing.T) {
-	ast, err := wf.Resolve(mainWith(wf.Step{Name: "c", Do: pubsub.ProjectsTopicsPublish{Topic: "t", Body: wf.NewVar("b")}}))
-	if err != nil {
-		t.Fatal(err)
-	}
-	ast.Walk(func(n wf.Node, _ []wf.Node) bool {
-		if c, ok := n.(*wf.CallNode); ok && c.Waits() {
-			t.Error("topics.publish does not wait for an operation")
-		}
-		return true
-	})
-}
-
 // TestWorkflowExecutionsRun covers a method without a body whose argument and
-// result take any type, and that waits for the execution to finish.
+// result take any type.
 func TestWorkflowExecutionsRun(t *testing.T) {
 	res := wf.NewVar("res")
 	run := workflowexecutions.ProjectsLocationsWorkflowsExecutionsRun{
@@ -126,21 +113,6 @@ func TestWorkflowExecutionsRun(t *testing.T) {
 		"items:\n",
 		"result: res\n",
 	)
-
-	ast, err := wf.Resolve(mainWith(wf.Step{Name: "run", Do: run}))
-	if err != nil {
-		t.Fatal(err)
-	}
-	waits := false
-	ast.Walk(func(n wf.Node, _ []wf.Node) bool {
-		if c, ok := n.(*wf.CallNode); ok {
-			waits = waits || c.Waits()
-		}
-		return true
-	})
-	if !waits {
-		t.Error("executions.run waits for the execution")
-	}
 
 	for name, tc := range map[string]struct {
 		call workflowexecutions.ProjectsLocationsWorkflowsExecutionsRun
@@ -250,7 +222,7 @@ func TestConnectorResultPathsPerSubworkflow(t *testing.T) {
 }
 
 // TestTransferConnectors starts a transfer and reads its state for BigQuery
-// Data Transfer and Storage Transfer, and starts a workflow without waiting.
+// Data Transfer and Storage Transfer, and starts a workflow.
 func TestTransferConnectors(t *testing.T) {
 	runs, run, op, exec := wf.NewVar("runs"), wf.NewVar("run"), wf.NewVar("op"), wf.NewVar("exec")
 	out := emit(t, mainWith(

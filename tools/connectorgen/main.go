@@ -102,7 +102,6 @@ type method struct {
 	args     []field
 	body     *typ
 	response *typ
-	waits    bool
 }
 
 type field struct {
@@ -268,11 +267,6 @@ func (g *generator) method(name string, v cue.Value) (method, error) {
 		return m, fmt.Errorf("call %q does not start with %q", call, "googleapis.")
 	}
 	m.call = call
-	if w := v.LookupPath(cue.ParsePath("waits")); w.Exists() {
-		if m.waits, err = w.Bool(); err != nil {
-			return m, fmt.Errorf("waits: %w", err)
-		}
-	}
 	if args := v.LookupPath(cue.ParsePath("args")); args.Exists() {
 		t, err := g.typeOf(args)
 		if err != nil {
@@ -393,9 +387,6 @@ func write(pkg, file string, methods []method, named []*typ) ([]byte, error) {
 
 	for _, m := range methods {
 		fmt.Fprintf(&b, "\n// %s calls %s.\n", m.goName, m.call)
-		if m.waits {
-			b.WriteString("// The call waits for the long-running operation to finish.\n")
-		}
 		fmt.Fprintf(&b, "type %s struct {\n", m.goName)
 		for _, f := range m.args {
 			fmt.Fprintf(&b, "\t%s any // %s%s\n", goField(f.name), f.name, requiredNote(f.required))
@@ -419,9 +410,6 @@ func write(pkg, file string, methods []method, named []*typ) ([]byte, error) {
 		fmt.Fprintf(&b, "\t\tParams: params%s,\n", m.goName)
 		if m.response != nil {
 			fmt.Fprintf(&b, "\t\tResultType: %s,\n", typeExpr(m.response))
-		}
-		if m.waits {
-			b.WriteString("\t\tWaits: true,\n")
 		}
 		b.WriteString("\t}\n}\n")
 

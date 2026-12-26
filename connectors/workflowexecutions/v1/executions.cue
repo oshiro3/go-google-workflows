@@ -4,8 +4,7 @@ package workflowexecutions
 // run is a Workflows-only method that is not in the Discovery document. It is
 // written from the connector reference (checked 2026-12-26):
 // https://cloud.google.com/workflows/docs/reference/googleapis/workflowexecutions/v1/projects.locations.workflows.executions/run
-// It starts an execution and waits for it to finish. With skip_polling it
-// returns nothing.
+// With skip_polling in connector_params, it returns nothing.
 methods: ProjectsLocationsWorkflowsExecutionsRun: {
 	call: "googleapis.workflowexecutions.v1.projects.locations.workflows.executions.run"
 	args: {
@@ -19,11 +18,8 @@ methods: ProjectsLocationsWorkflowsExecutionsRun: {
 	}
 	// The workflow execution's result, whatever the workflow returns.
 	response: _
-	waits:    true
 }
 
-// create waits for the execution to finish, unless connector_params has
-// skip_polling: true.
 methods: ProjectsLocationsWorkflowsExecutionsCreate: {
 	call: "googleapis.workflowexecutions.v1.projects.locations.workflows.executions.create"
 	args: {
@@ -32,7 +28,6 @@ methods: ProjectsLocationsWorkflowsExecutionsCreate: {
 	}
 	body:     #ExecutionInput
 	response: #Execution
-	waits:    true
 }
 
 // The Discovery document uses Execution for both the request and the response.

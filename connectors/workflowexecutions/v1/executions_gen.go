@@ -5,7 +5,6 @@ package workflowexecutions
 import wf "github.com/oshiro3/go-google-workflows"
 
 // ProjectsLocationsWorkflowsExecutionsRun calls googleapis.workflowexecutions.v1.projects.locations.workflows.executions.run.
-// The call waits for the long-running operation to finish.
 type ProjectsLocationsWorkflowsExecutionsRun struct {
 	WorkflowID      any // workflow_id, required
 	Location        any // location
@@ -42,14 +41,12 @@ func (c ProjectsLocationsWorkflowsExecutionsRun) CallSpec() wf.CallSpec {
 		Result:     c.Result,
 		Params:     paramsProjectsLocationsWorkflowsExecutionsRun,
 		ResultType: &wf.Type{Kind: wf.KindAny},
-		Waits:      true,
 	}
 }
 
 var paramsProjectsLocationsWorkflowsExecutionsRun = &wf.Type{Kind: wf.KindMap, Fields: []wf.TypeField{{Name: "workflow_id", Required: true, Type: &wf.Type{Kind: wf.KindString}}, {Name: "location", Type: &wf.Type{Kind: wf.KindString}}, {Name: "project_id", Type: &wf.Type{Kind: wf.KindString}}, {Name: "argument", Type: &wf.Type{Kind: wf.KindAny}}, {Name: "connector_params", Type: wf.ConnectorParamsType}}}
 
 // ProjectsLocationsWorkflowsExecutionsCreate calls googleapis.workflowexecutions.v1.projects.locations.workflows.executions.create.
-// The call waits for the long-running operation to finish.
 type ProjectsLocationsWorkflowsExecutionsCreate struct {
 	Parent          any // parent, required
 	Body            any // body, required
@@ -78,7 +75,6 @@ func (c ProjectsLocationsWorkflowsExecutionsCreate) CallSpec() wf.CallSpec {
 		Result:     c.Result,
 		Params:     paramsProjectsLocationsWorkflowsExecutionsCreate,
 		ResultType: typeExecution,
-		Waits:      true,
 	}
 }
 

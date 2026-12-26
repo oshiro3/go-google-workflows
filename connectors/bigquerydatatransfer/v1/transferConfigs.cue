@@ -10,7 +10,6 @@ methods: ProjectsLocationsTransferConfigsStartManualRuns: {
 	}
 	body:     #StartManualTransferRunsRequest
 	response: #StartManualTransferRunsResponse
-	waits:    true
 }
 
 #StartManualTransferRunsRequest: {

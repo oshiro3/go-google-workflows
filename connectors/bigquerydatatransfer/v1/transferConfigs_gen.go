@@ -5,7 +5,6 @@ package bigquerydatatransfer
 import wf "github.com/oshiro3/go-google-workflows"
 
 // ProjectsLocationsTransferConfigsStartManualRuns calls googleapis.bigquerydatatransfer.v1.projects.locations.transferConfigs.startManualRuns.
-// The call waits for the long-running operation to finish.
 type ProjectsLocationsTransferConfigsStartManualRuns struct {
 	Parent          any // parent, required
 	Body            any // body, required
@@ -34,7 +33,6 @@ func (c ProjectsLocationsTransferConfigsStartManualRuns) CallSpec() wf.CallSpec 
 		Result:     c.Result,
 		Params:     paramsProjectsLocationsTransferConfigsStartManualRuns,
 		ResultType: typeStartManualTransferRunsResponse,
-		Waits:      true,
 	}
 }
 

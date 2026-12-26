@@ -576,7 +576,7 @@ func (s *scope) subCall(sc *SubCall, p Path, c ctx) *CallNode {
 }
 
 func (s *scope) call(cs CallSpec, p Path, c ctx) *CallNode {
-	n := &CallNode{kind: cs.Kind, name: cs.Name, resultType: cs.ResultType, waits: cs.Waits}
+	n := &CallNode{kind: cs.Kind, name: cs.Name, resultType: cs.ResultType}
 	switch cs.Kind {
 	case CallRaw:
 		if !strings.HasPrefix(cs.Name, "googleapis.") {

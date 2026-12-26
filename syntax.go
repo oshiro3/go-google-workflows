@@ -263,8 +263,6 @@ type CallSpec struct {
 	Params *Type
 	// ResultType describes the result of a connector call. Nil means unknown.
 	ResultType *Type
-	// Waits reports whether the connector call waits for a long-running operation to finish.
-	Waits bool
 }
 
 // Caller is a step body that calls a function or a connector method.
