@@ -47,7 +47,7 @@ go-google-workflows は、ワークフローを Go の値として組み立て�
 | ResolvedAST | 解決を通った 1 つのワークフローを表す木と、木を走査する関数（`Walk`） | [resolve](resolve/design.md) |
 | 書き出し | ResolvedAST から YAML を作る | [emit](emit/design.md) |
 
-パッケージは、モジュールのルートの `workflows`、`std`、`connectors/<サービス>/<バージョン>` に分ける（[development.md](../development.md) を参照）。
+パッケージは、モジュールのルートの `workflows`、`std`、`connectors/<サービス>/<バージョン>` に分ける（[AGENTS.md](../../AGENTS.md) を参照）。
 
 ## 責務の範囲
 
@@ -130,7 +130,6 @@ Google の API の Discovery ドキュメントは保存しない。Web 上の�
 | `doc/design/architecture.md` | 目的、全体の構成、設計の方針（この文書） |
 | `doc/design/<要素>/design.md` | 要素ごとの設計。型と関数の形、規則の一覧、採らなかった案 |
 | `doc/design/<要素>/todo.md` | 要素ごとの、未決定の点と残っている作業。決まったら `design.md` に移して消す。項目のない要素には作らない |
-| `doc/development.md` | モジュール、Go のバージョン、パッケージの分け方 |
 | `doc/testing.md` | テストの種類と、動かす場所 |
 | `doc/roadmap.md` | 最初の版と最終の対応範囲 |
 

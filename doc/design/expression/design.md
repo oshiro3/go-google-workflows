@@ -55,7 +55,7 @@
 
 ## 標準ライブラリ
 
-- 関数の一覧と引数は、公式の標準ライブラリのリファレンス（<https://docs.cloud.google.com/workflows/docs/reference/stdlib/overview>、2026-12-26 に確認）から写し、`std/stdlib.json` に書く。Go のコードは、`tools/stdgen` がこの表から生成する。リファレンスが変わったら、人が表を書き直す（[development.md](../../development.md) を参照）
+- 関数の一覧と引数は、公式の標準ライブラリのリファレンス（<https://docs.cloud.google.com/workflows/docs/reference/stdlib/overview>、2026-12-26 に確認）から写し、`std/stdlib.json` に書く。Go のコードは、`tools/stdgen` がこの表から生成する。リファレンスが変わったら、人が表を書き直す（[AGENTS.md](../../../AGENTS.md) を参照）
 - リファレンスには「すべての関数は `call` で呼べるが、式の中では止まらない（non-blocking）関数しか使えない」と書かれている。そのため、関数ごとに次の書き方を用意する
 
 | 関数の種類 | `call` で呼ぶ | 式の中で使う |
