@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	wf "github.com/oshiro3/go-google-workflows"
+	"github.com/oshiro3/go-google-workflows/connectors/pubsub/v1"
 	"github.com/oshiro3/go-google-workflows/std"
 )
 
@@ -127,6 +128,7 @@ func TestResolveViolations(t *testing.T) {
 		}(), "main/c"},
 		{wf.CodeRawCallName, mainWith(wf.Step{Name: "a", Do: wf.Call{Name: "http.get"}}), "main/a"},
 		{wf.CodeCallArgs, mainWith(wf.Step{Name: "a", Do: std.HTTPGet{}}), "main/a"},
+		{wf.CodeUnknownField, mainWith(wf.Step{Name: "a", Do: pubsub.ProjectsTopicsPublish{Topic: "t", Body: wf.Map{"messages": wf.List{}}, Result: nil, ConnectorParams: wf.Map{"retries": 3}}}), "main/a"},
 		{wf.CodeBlockingInExpr, mainWith(wf.Step{Name: "a", Do: wf.Return{Value: wf.Func("http.get", "u")}}), "main/a"},
 		{wf.CodeUnsupportedCallKind, mainWith(wf.Step{Name: "a", Do: oddCaller{}}), "main/a"},
 	}

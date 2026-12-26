@@ -44,6 +44,7 @@ const (
 	CodeRawCallName         Code = "raw-call-name"
 	CodeUnsupportedCallKind Code = "unsupported-call-kind"
 	CodeCallArgs            Code = "call-args"
+	CodeUnknownField        Code = "unknown-field"
 	CodeBlockingInExpr      Code = "blocking-in-expr"
 )
 
@@ -558,7 +559,7 @@ func (s *scope) subCall(sc *SubCall, p Path, c ctx) *CallNode {
 }
 
 func (s *scope) call(cs CallSpec, p Path, c ctx) *CallNode {
-	n := &CallNode{kind: cs.Kind, name: cs.Name}
+	n := &CallNode{kind: cs.Kind, name: cs.Name, resultType: cs.ResultType, waits: cs.Waits}
 	switch cs.Kind {
 	case CallRaw:
 		if !strings.HasPrefix(cs.Name, "googleapis.") {
@@ -572,12 +573,16 @@ func (s *scope) call(cs CallSpec, p Path, c ctx) *CallNode {
 	default:
 		s.r.report(CodeUnsupportedCallKind, p, "unknown call kind %d", cs.Kind)
 	}
-	for _, name := range cs.Required {
-		if _, ok := cs.Args[name]; !ok {
-			s.r.report(CodeCallArgs, p, "%s needs argument %q", cs.Name, name)
+	n.args = s.args(cs.Args, p)
+	if cs.Params != nil {
+		s.checkArgs(cs.Name, cs.Params, n.args, p)
+	} else {
+		for _, name := range cs.Required {
+			if _, ok := cs.Args[name]; !ok {
+				s.r.report(CodeCallArgs, p, "%s needs argument %q", cs.Name, name)
+			}
 		}
 	}
-	n.args = s.args(cs.Args, p)
 	var result Var
 	if cs.Result != nil {
 		result = cs.Result.variable()

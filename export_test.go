@@ -8,5 +8,5 @@ var AllCodes = []Code{
 	CodeInvalidTarget, CodeKindMismatch, CodeAssignCount, CodeSwitchCount, CodeConditionBody,
 	CodeExprTooLong, CodeTryDirectFor, CodeTryBody, CodeRetryPolicy, CodeParallelBody,
 	CodeParallelBranchCount, CodeParallelDepth, CodeParallelReturn, CodeParallelNotShared,
-	CodeSubworkflowArgs, CodeRawCallName, CodeUnsupportedCallKind, CodeCallArgs, CodeBlockingInExpr,
+	CodeSubworkflowArgs, CodeRawCallName, CodeUnsupportedCallKind, CodeCallArgs, CodeUnknownField, CodeBlockingInExpr,
 }

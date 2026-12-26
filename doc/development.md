@@ -8,7 +8,7 @@
 |---|---|
 | `workflows`（モジュールのルート） | 構文の定義、値、変数、式、解決、ResolvedAST、書き出し |
 | `std` | 標準ライブラリの関数。`std/stdlib.json` から生成する |
-| `connectors/<サービス>` | コネクタのメソッドごとの構造体。CUE から生成する |
+| `connectors/<サービス>/<バージョン>` | コネクタのメソッドごとの構造体。CUE から生成する |
 
 コネクタの CUE と、Go の構造体を生成するツールの置き場所と実行方法は、[connector](design/connector/design.md) に書く。
 

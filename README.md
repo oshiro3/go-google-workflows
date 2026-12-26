@@ -166,6 +166,23 @@ Package `std` covers the whole [Workflows standard library](https://cloud.google
 - **Expressions**: one function per non-blocking function (`std.TextSplit`, `std.TimeFormat`, `std.JSONDecode`, ...) plus the expression helpers (`std.Int`, `std.String`, `std.Len`, `std.Keys`, `std.Default`, `std.If`, ...). Blocking functions cannot appear in expressions.
 - **Values**: retry policies and predicates such as `std.HTTPDefaultRetry` and `std.RetryAlways`.
 
+## Connectors
+
+Each connector lives in `connectors/<service>/<version>` as a package named after the service. A method is a struct; `wf.Resolve` checks literal arguments against the API's request type (required fields, unknown fields, kinds and enum values).
+
+```go
+import pubsub "github.com/oshiro3/go-google-workflows/connectors/pubsub/v1"
+
+wf.Step{Name: "publish", Do: pubsub.ProjectsTopicsPublish{
+	Topic:           "projects/my-project/topics/my-topic",
+	Body:            wf.Map{"messages": wf.List{wf.Map{"data": "aGVsbG8="}}},
+	ConnectorParams: wf.Map{"timeout": 60},
+	Result:          res,
+}}
+```
+
+Only the methods defined so far have structs. To call any other method, use `wf.Call` with its `googleapis.` name; its arguments are not checked.
+
 ## Output formats
 
 | Format | Expressions | Parameters |

@@ -257,6 +257,13 @@ type CallSpec struct {
 	Result Variable // nil when the result is not stored
 	// Required lists the arguments that the call must have.
 	Required []string
+	// Params describes the arguments of a connector call as an object Type.
+	// When set, the arguments are checked against it and Required is not used.
+	Params *Type
+	// ResultType describes the result of a connector call. Nil means unknown.
+	ResultType *Type
+	// Waits reports whether the connector call waits for a long-running operation to finish.
+	Waits bool
 }
 
 // Caller is a step body that calls a function or a connector method.
