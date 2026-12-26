@@ -20,7 +20,7 @@
 - `body` を持つメソッドでは、`Body` は必須の引数になる
 - `connector_params` の型（`wf.ConnectorParamsType`）は、コネクタのリファレンスの「Invoke a connector call」に書かれた `timeout`、`polling_policy`（`initial_delay`、`multiplier`、`max_delay`）、`skip_polling`、`scopes` を持つ
 - 型の検査で見つかる違反は、必須の引数や項目の不足が `call-args`、型にない引数や項目が `unknown-field`、値の種類や列挙値の違いが `kind-mismatch` である。整数は、小数を求める項目にも書ける。`null` は、どの項目にも書ける
-- 生成する構造体の項目名は、CUE のキーの先頭を大文字にしたものである。`_` は除き、続く文字を大文字にする（`max_delay` は `MaxDelay`）。返り値を入れる変数（`Result`）と `ConnectorParams` は、すべてのメソッドの構造体が同じ形で持つ
+- 生成する構造体の項目名は、CUE のキーの先頭を大文字にしたものである。`_` は除き、続く文字を大文字にする（`max_delay` は `MaxDelay`）。単語 `id` は `ID`、`ids` は `IDs` と書く（`workflow_id` と `workflowId` は `WorkflowID`）。返り値を入れる変数（`Result`）と `ConnectorParams` は、すべてのメソッドの構造体が同じ形で持つ
 
 ## 返り値の型の検査
 

@@ -491,14 +491,39 @@ func typeLiteral(t *typ) string {
 }
 
 // goField turns a CUE key into a Go field name: max_delay becomes MaxDelay.
+// The word id is written ID, as Go names do: workflow_id and workflowId both
+// become WorkflowID, and message_ids becomes MessageIDs.
 func goField(name string) string {
 	var b strings.Builder
 	for p := range strings.SplitSeq(name, "_") {
-		if p != "" {
-			b.WriteString(strings.ToUpper(p[:1]) + p[1:])
+		for _, w := range camelWords(p) {
+			switch strings.ToLower(w) {
+			case "id":
+				b.WriteString("ID")
+			case "ids":
+				b.WriteString("IDs")
+			default:
+				b.WriteString(strings.ToUpper(w[:1]) + w[1:])
+			}
 		}
 	}
 	return b.String()
+}
+
+// camelWords splits pageToken into page and Token.
+func camelWords(s string) []string {
+	var words []string
+	start := 0
+	for i := 1; i < len(s); i++ {
+		if s[i] >= 'A' && s[i] <= 'Z' && s[i-1] >= 'a' && s[i-1] <= 'z' {
+			words = append(words, s[start:i])
+			start = i
+		}
+	}
+	if start < len(s) {
+		words = append(words, s[start:])
+	}
+	return words
 }
 
 func requiredNote(required bool) string {

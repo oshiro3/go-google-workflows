@@ -159,7 +159,11 @@ func TestGenerateRejects(t *testing.T) {
 }
 
 func TestGoField(t *testing.T) {
-	for in, want := range map[string]string{"max_delay": "MaxDelay", "topic": "Topic", "pageToken": "PageToken"} {
+	for in, want := range map[string]string{
+		"max_delay": "MaxDelay", "topic": "Topic", "pageToken": "PageToken",
+		"workflow_id": "WorkflowID", "workflowId": "WorkflowID", "message_ids": "MessageIDs", "id": "ID",
+		"idle_time": "IdleTime", "valid": "Valid",
+	} {
 		if got := goField(in); got != want {
 			t.Errorf("goField(%q) = %q, want %q", in, got, want)
 		}

@@ -7,6 +7,7 @@ import (
 
 	wf "github.com/oshiro3/go-google-workflows"
 	"github.com/oshiro3/go-google-workflows/connectors/pubsub/v1"
+	"github.com/oshiro3/go-google-workflows/connectors/workflowexecutions/v1"
 )
 
 func TestConnectorCall(t *testing.T) {
@@ -105,4 +106,54 @@ func TestConnectorWaits(t *testing.T) {
 		}
 		return true
 	})
+}
+
+// TestWorkflowExecutionsRun covers a method without a body whose argument and
+// result take any type, and that waits for the execution to finish.
+func TestWorkflowExecutionsRun(t *testing.T) {
+	res := wf.NewVar("res")
+	run := workflowexecutions.ProjectsLocationsWorkflowsExecutionsRun{
+		WorkflowID: "child",
+		Argument:   wf.Map{"items": wf.List{1, 2}},
+		Result:     res,
+	}
+	out := emit(t, mainWith(wf.Step{Name: "run", Do: run}), wf.YAML)
+	assertContains(t, out,
+		"call: googleapis.workflowexecutions.v1.projects.locations.workflows.executions.run\n",
+		"workflow_id: child\n",
+		"items:\n",
+		"result: res\n",
+	)
+
+	ast, err := wf.Resolve(mainWith(wf.Step{Name: "run", Do: run}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	waits := false
+	ast.Walk(func(n wf.Node, _ []wf.Node) bool {
+		if c, ok := n.(*wf.CallNode); ok {
+			waits = waits || c.Waits()
+		}
+		return true
+	})
+	if !waits {
+		t.Error("executions.run waits for the execution")
+	}
+
+	for name, tc := range map[string]struct {
+		call workflowexecutions.ProjectsLocationsWorkflowsExecutionsRun
+		code wf.Code
+		text string
+	}{
+		"missing workflow_id":      {workflowexecutions.ProjectsLocationsWorkflowsExecutionsRun{Argument: 1}, wf.CodeCallArgs, `"workflow_id"`},
+		"location of another kind": {workflowexecutions.ProjectsLocationsWorkflowsExecutionsRun{WorkflowID: "w", Location: 1}, wf.CodeKindMismatch, "location must be string"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			_, err := wf.Resolve(mainWith(wf.Step{Name: "run", Do: tc.call}))
+			var vs wf.Violations
+			if !errors.As(err, &vs) || len(vs) != 1 || vs[0].Code != tc.code || !strings.Contains(vs[0].Message, tc.text) {
+				t.Fatalf("want one %s violation containing %q, got %v", tc.code, tc.text, err)
+			}
+		})
+	}
 }
