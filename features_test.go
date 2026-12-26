@@ -327,3 +327,23 @@ main:
 		})
 	}
 }
+
+// TestRangeWithExpressions checks that expressions in a range are quoted.
+// [${x}, ${y}] without quotes is not valid YAML; see "Multiple expressions in a
+// list" in https://docs.cloud.google.com/workflows/docs/troubleshooting.
+func TestRangeWithExpressions(t *testing.T) {
+	x, y := wf.NewVar("x"), wf.NewVar("y")
+	for _, tc := range []struct {
+		from, to any
+		want     string
+	}{
+		{1, 9, "range: [1, 9]\n"},
+		{x, y, "range: ['${x}', '${y}']\n"},
+		{1, wf.Add(y, 1), "range: [1, '${y + 1}']\n"},
+	} {
+		out := emit(t, mainWith(wf.Step{Name: "loop", Do: wf.For.Range("v", tc.from, tc.to, func(wf.Var) wf.Steps {
+			return wf.Steps{{Name: "a", Do: wf.Jump{To: wf.Continue}}}
+		})}), wf.YAML)
+		assertContains(t, out, tc.want)
+	}
+}

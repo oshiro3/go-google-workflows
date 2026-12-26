@@ -216,3 +216,5 @@ In this format, `${` and `%{` inside literal strings are escaped so that `templa
 MIT. See [LICENSE](LICENSE).
 
 The files in [testdata/reference](testdata/reference) are code samples copied from the Google Cloud Workflows documentation and are licensed under the [Apache License 2.0](testdata/reference/LICENSE-APACHE-2.0). Each file names its source page.
+
+[internal/schematest/testdata/workflows.json](internal/schematest/testdata/workflows.json) is a copy of the Workflows schema from [SchemaStore](https://www.schemastore.org) and is licensed under the [Apache License 2.0](internal/schematest/testdata/LICENSE-APACHE-2.0). Only tests use it.

@@ -5,12 +5,14 @@ import (
 	"testing"
 
 	wf "github.com/oshiro3/go-google-workflows"
+	"github.com/oshiro3/go-google-workflows/internal/schematest"
 )
 
 // The structure of the output is checked against the syntax reference in
 // reference_test.go. The tests here cover what the reference examples do not:
 // determinism, parameters, the Terraform template format and comments.
 
+// emit resolves and emits w. YAML output is also checked against the schema.
 func emit(t *testing.T, w wf.Workflow, f wf.Format) []byte {
 	t.Helper()
 	ast, err := wf.Resolve(w)
@@ -20,6 +22,9 @@ func emit(t *testing.T, w wf.Workflow, f wf.Format) []byte {
 	out, err := wf.Emit(ast, f)
 	if err != nil {
 		t.Fatalf("Emit: %v", err)
+	}
+	if f == wf.YAML {
+		schematest.Check(t, out)
 	}
 	return out
 }

@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	wf "github.com/oshiro3/go-google-workflows"
+	"github.com/oshiro3/go-google-workflows/internal/schematest"
 	"github.com/oshiro3/go-google-workflows/std"
 )
 
@@ -15,7 +16,11 @@ func emitMain(t *testing.T, steps ...wf.Step) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	return wf.Emit(ast, wf.YAML)
+	out, err := wf.Emit(ast, wf.YAML)
+	if err == nil {
+		schematest.Check(t, out)
+	}
+	return out, err
 }
 
 func TestExpressionFunctions(t *testing.T) {

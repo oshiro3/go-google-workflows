@@ -293,14 +293,7 @@ func TestReferenceExamples(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			ast, err := wf.Resolve(tc.w)
-			if err != nil {
-				t.Fatal(err)
-			}
-			out, err := wf.Emit(ast, wf.YAML)
-			if err != nil {
-				t.Fatal(err)
-			}
+			out := emit(t, tc.w, wf.YAML)
 			var got any
 			if err := yaml.Unmarshal(out, &got); err != nil {
 				t.Fatalf("output is not YAML: %v\n%s", err, out)
