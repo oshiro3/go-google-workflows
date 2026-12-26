@@ -21,3 +21,88 @@ methods: ProjectsLocationsWorkflowsExecutionsRun: {
 	response: _
 	waits:    true
 }
+
+// create waits for the execution to finish, unless connector_params has
+// skip_polling: true.
+methods: ProjectsLocationsWorkflowsExecutionsCreate: {
+	call: "googleapis.workflowexecutions.v1.projects.locations.workflows.executions.create"
+	args: {
+		// Format is projects/{project}/locations/{location}/workflows/{workflow}.
+		parent!: string
+	}
+	body:     #ExecutionInput
+	response: #Execution
+	waits:    true
+}
+
+// The Discovery document uses Execution for both the request and the response.
+// ExecutionInput is Execution without the readOnly fields.
+#ExecutionInput: {
+	// A JSON string, not a map.
+	argument?:                                 string
+	callLogLevel?:                             #CallLogLevel
+	disableConcurrencyQuotaOverflowBuffering?: bool
+	executionHistoryLevel?:                    #ExecutionHistoryLevel
+	labels?: [string]: string
+}
+
+#Execution: {
+	name?:     string
+	state?:    "STATE_UNSPECIFIED" | "ACTIVE" | "SUCCEEDED" | "FAILED" | "CANCELLED" | "UNAVAILABLE" | "QUEUED"
+	argument?: string
+	// A JSON string.
+	result?:                                   string
+	error?:                                    #Error
+	stateError?:                               #StateError
+	status?:                                   #Status
+	createTime?:                               string
+	startTime?:                                string
+	endTime?:                                  string
+	duration?:                                 string
+	workflowRevisionId?:                       string
+	callLogLevel?:                             #CallLogLevel
+	disableConcurrencyQuotaOverflowBuffering?: bool
+	executionHistoryLevel?:                    #ExecutionHistoryLevel
+	labels?: [string]: string
+}
+
+#CallLogLevel: "CALL_LOG_LEVEL_UNSPECIFIED" | "LOG_ALL_CALLS" | "LOG_ERRORS_ONLY" | "LOG_NONE"
+
+#ExecutionHistoryLevel: "EXECUTION_HISTORY_LEVEL_UNSPECIFIED" | "EXECUTION_HISTORY_BASIC" | "EXECUTION_HISTORY_DETAILED"
+
+#Error: {
+	payload?:    string
+	context?:    string
+	stackTrace?: #StackTrace
+}
+
+#StackTrace: {
+	elements?: [...#StackTraceElement]
+}
+
+#StackTraceElement: {
+	step?:     string
+	routine?:  string
+	position?: #Position
+}
+
+// The numbers are int64, which are strings in JSON.
+#Position: {
+	line?:   string
+	column?: string
+	length?: string
+}
+
+#StateError: {
+	type?:    "TYPE_UNSPECIFIED" | "KMS_ERROR"
+	details?: string
+}
+
+#Status: {
+	currentSteps?: [...#Step]
+}
+
+#Step: {
+	routine?: string
+	step?:    string
+}

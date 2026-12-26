@@ -6,7 +6,9 @@ import (
 	"testing"
 
 	wf "github.com/oshiro3/go-google-workflows"
+	"github.com/oshiro3/go-google-workflows/connectors/bigquerydatatransfer/v1"
 	"github.com/oshiro3/go-google-workflows/connectors/pubsub/v1"
+	"github.com/oshiro3/go-google-workflows/connectors/storagetransfer/v1"
 	"github.com/oshiro3/go-google-workflows/connectors/workflowexecutions/v1"
 )
 
@@ -244,5 +246,68 @@ func TestConnectorResultPathsPerSubworkflow(t *testing.T) {
 	))
 	if err != nil {
 		t.Fatal(err)
+	}
+}
+
+// TestTransferConnectors starts a transfer and reads its state for BigQuery
+// Data Transfer and Storage Transfer, and starts a workflow without waiting.
+func TestTransferConnectors(t *testing.T) {
+	runs, run, op, exec := wf.NewVar("runs"), wf.NewVar("run"), wf.NewVar("op"), wf.NewVar("exec")
+	out := emit(t, mainWith(
+		wf.Step{Name: "startRuns", Do: bigquerydatatransfer.ProjectsLocationsTransferConfigsStartManualRuns{
+			Parent: "projects/p/locations/us/transferConfigs/c",
+			Body:   wf.Map{"requestedRunTime": "2026-12-01T00:00:00Z"},
+			Result: runs,
+		}},
+		wf.Step{Name: "getRun", Do: bigquerydatatransfer.ProjectsLocationsTransferConfigsRunsGet{
+			Name:   runs.Field("runs").Index(0).Field("name"),
+			Result: run,
+		}},
+		wf.Step{Name: "runJob", Do: storagetransfer.TransferJobsRun{
+			JobName: "transferJobs/j",
+			Body:    wf.Map{"projectId": "p"},
+			Result:  op,
+		}},
+		wf.Step{Name: "getOperation", Do: storagetransfer.TransferOperationsGet{Name: op.Field("name")}},
+		wf.Step{Name: "create", Do: workflowexecutions.ProjectsLocationsWorkflowsExecutionsCreate{
+			Parent:          "projects/p/locations/us/workflows/w",
+			Body:            wf.Map{"argument": `{"n": 1}`, "callLogLevel": "LOG_ERRORS_ONLY"},
+			ConnectorParams: wf.Map{"skip_polling": true},
+			Result:          exec,
+		}},
+		wf.Step{Name: "done", Do: wf.Return{Value: wf.List{run.Field("errorStatus").Field("message"), exec.Field("state")}}},
+	), wf.YAML)
+	assertContains(t, out,
+		"call: googleapis.bigquerydatatransfer.v1.projects.locations.transferConfigs.startManualRuns\n",
+		"call: googleapis.bigquerydatatransfer.v1.projects.locations.transferConfigs.runs.get\n",
+		"name: ${runs.runs[0].name}\n",
+		"call: googleapis.storagetransfer.v1.transferJobs.run\n",
+		"jobName: transferJobs/j\n",
+		"call: googleapis.storagetransfer.v1.transferOperations.get\n",
+		"call: googleapis.workflowexecutions.v1.projects.locations.workflows.executions.create\n",
+		"skip_polling: true\n",
+	)
+
+	create := func(body wf.Map) wf.Caller {
+		return workflowexecutions.ProjectsLocationsWorkflowsExecutionsCreate{Parent: "w", Body: body}
+	}
+	for name, tc := range map[string]struct {
+		call wf.Caller
+		code wf.Code
+		text string
+	}{
+		"missing projectId":        {storagetransfer.TransferJobsRun{JobName: "j", Body: wf.Map{}}, wf.CodeCallArgs, `"projectId"`},
+		"nested field of a range":  {bigquerydatatransfer.ProjectsLocationsTransferConfigsStartManualRuns{Parent: "c", Body: wf.Map{"requestedTimeRange": wf.Map{"start": "x"}}}, wf.CodeUnknownField, `"start"`},
+		"argument is not a string": {create(wf.Map{"argument": wf.Map{"n": 1}}), wf.CodeKindMismatch, "body.argument must be string"},
+		"unknown enum value":       {create(wf.Map{"callLogLevel": "ALL"}), wf.CodeKindMismatch, "LOG_ALL_CALLS"},
+		"readOnly field":           {create(wf.Map{"state": "ACTIVE"}), wf.CodeUnknownField, `"state"`},
+	} {
+		t.Run(name, func(t *testing.T) {
+			_, err := wf.Resolve(mainWith(wf.Step{Name: "c", Do: tc.call}))
+			vs, isVs := errors.AsType[wf.Violations](err)
+			if !isVs || len(vs) != 1 || vs[0].Code != tc.code || !strings.Contains(vs[0].Message, tc.text) {
+				t.Fatalf("want one %s violation containing %q, got %v", tc.code, tc.text, err)
+			}
+		})
 	}
 }

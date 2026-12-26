@@ -47,3 +47,69 @@ func (c ProjectsLocationsWorkflowsExecutionsRun) CallSpec() wf.CallSpec {
 }
 
 var paramsProjectsLocationsWorkflowsExecutionsRun = &wf.Type{Kind: wf.KindMap, Fields: []wf.TypeField{{Name: "workflow_id", Required: true, Type: &wf.Type{Kind: wf.KindString}}, {Name: "location", Type: &wf.Type{Kind: wf.KindString}}, {Name: "project_id", Type: &wf.Type{Kind: wf.KindString}}, {Name: "argument", Type: &wf.Type{Kind: wf.KindAny}}, {Name: "connector_params", Type: wf.ConnectorParamsType}}}
+
+// ProjectsLocationsWorkflowsExecutionsCreate calls googleapis.workflowexecutions.v1.projects.locations.workflows.executions.create.
+// The call waits for the long-running operation to finish.
+type ProjectsLocationsWorkflowsExecutionsCreate struct {
+	Parent          any // parent, required
+	Body            any // body, required
+	ConnectorParams any // connector_params
+	Result          wf.Variable
+}
+
+func (ProjectsLocationsWorkflowsExecutionsCreate) StepBody() {}
+
+// CallSpec implements wf.Caller.
+func (c ProjectsLocationsWorkflowsExecutionsCreate) CallSpec() wf.CallSpec {
+	args := wf.Args{}
+	if c.Parent != nil {
+		args["parent"] = c.Parent
+	}
+	if c.Body != nil {
+		args["body"] = c.Body
+	}
+	if c.ConnectorParams != nil {
+		args["connector_params"] = c.ConnectorParams
+	}
+	return wf.CallSpec{
+		Kind:       wf.CallConnector,
+		Name:       "googleapis.workflowexecutions.v1.projects.locations.workflows.executions.create",
+		Args:       args,
+		Result:     c.Result,
+		Params:     paramsProjectsLocationsWorkflowsExecutionsCreate,
+		ResultType: typeExecution,
+		Waits:      true,
+	}
+}
+
+var paramsProjectsLocationsWorkflowsExecutionsCreate = &wf.Type{Kind: wf.KindMap, Fields: []wf.TypeField{{Name: "parent", Required: true, Type: &wf.Type{Kind: wf.KindString}}, {Name: "body", Required: true, Type: typeExecutionInput}, {Name: "connector_params", Type: wf.ConnectorParamsType}}}
+
+// Types from the CUE definitions in this file. They are filled in init so that
+// they can refer to each other.
+var (
+	typeExecutionInput        = new(wf.Type)
+	typeExecution             = new(wf.Type)
+	typeCallLogLevel          = new(wf.Type)
+	typeExecutionHistoryLevel = new(wf.Type)
+	typeError                 = new(wf.Type)
+	typeStackTrace            = new(wf.Type)
+	typeStackTraceElement     = new(wf.Type)
+	typePosition              = new(wf.Type)
+	typeStateError            = new(wf.Type)
+	typeStatus                = new(wf.Type)
+	typeStep                  = new(wf.Type)
+)
+
+func init() {
+	*typeExecutionInput = wf.Type{Kind: wf.KindMap, Fields: []wf.TypeField{{Name: "argument", Type: &wf.Type{Kind: wf.KindString}}, {Name: "callLogLevel", Type: typeCallLogLevel}, {Name: "disableConcurrencyQuotaOverflowBuffering", Type: &wf.Type{Kind: wf.KindBool}}, {Name: "executionHistoryLevel", Type: typeExecutionHistoryLevel}, {Name: "labels", Type: &wf.Type{Kind: wf.KindMap, Elem: &wf.Type{Kind: wf.KindString}}}}}
+	*typeExecution = wf.Type{Kind: wf.KindMap, Fields: []wf.TypeField{{Name: "name", Type: &wf.Type{Kind: wf.KindString}}, {Name: "state", Type: &wf.Type{Kind: wf.KindString, Enum: []string{"STATE_UNSPECIFIED", "ACTIVE", "SUCCEEDED", "FAILED", "CANCELLED", "UNAVAILABLE", "QUEUED"}}}, {Name: "argument", Type: &wf.Type{Kind: wf.KindString}}, {Name: "result", Type: &wf.Type{Kind: wf.KindString}}, {Name: "error", Type: typeError}, {Name: "stateError", Type: typeStateError}, {Name: "status", Type: typeStatus}, {Name: "createTime", Type: &wf.Type{Kind: wf.KindString}}, {Name: "startTime", Type: &wf.Type{Kind: wf.KindString}}, {Name: "endTime", Type: &wf.Type{Kind: wf.KindString}}, {Name: "duration", Type: &wf.Type{Kind: wf.KindString}}, {Name: "workflowRevisionId", Type: &wf.Type{Kind: wf.KindString}}, {Name: "callLogLevel", Type: typeCallLogLevel}, {Name: "disableConcurrencyQuotaOverflowBuffering", Type: &wf.Type{Kind: wf.KindBool}}, {Name: "executionHistoryLevel", Type: typeExecutionHistoryLevel}, {Name: "labels", Type: &wf.Type{Kind: wf.KindMap, Elem: &wf.Type{Kind: wf.KindString}}}}}
+	*typeCallLogLevel = wf.Type{Kind: wf.KindString, Enum: []string{"CALL_LOG_LEVEL_UNSPECIFIED", "LOG_ALL_CALLS", "LOG_ERRORS_ONLY", "LOG_NONE"}}
+	*typeExecutionHistoryLevel = wf.Type{Kind: wf.KindString, Enum: []string{"EXECUTION_HISTORY_LEVEL_UNSPECIFIED", "EXECUTION_HISTORY_BASIC", "EXECUTION_HISTORY_DETAILED"}}
+	*typeError = wf.Type{Kind: wf.KindMap, Fields: []wf.TypeField{{Name: "payload", Type: &wf.Type{Kind: wf.KindString}}, {Name: "context", Type: &wf.Type{Kind: wf.KindString}}, {Name: "stackTrace", Type: typeStackTrace}}}
+	*typeStackTrace = wf.Type{Kind: wf.KindMap, Fields: []wf.TypeField{{Name: "elements", Type: &wf.Type{Kind: wf.KindList, Elem: typeStackTraceElement}}}}
+	*typeStackTraceElement = wf.Type{Kind: wf.KindMap, Fields: []wf.TypeField{{Name: "step", Type: &wf.Type{Kind: wf.KindString}}, {Name: "routine", Type: &wf.Type{Kind: wf.KindString}}, {Name: "position", Type: typePosition}}}
+	*typePosition = wf.Type{Kind: wf.KindMap, Fields: []wf.TypeField{{Name: "line", Type: &wf.Type{Kind: wf.KindString}}, {Name: "column", Type: &wf.Type{Kind: wf.KindString}}, {Name: "length", Type: &wf.Type{Kind: wf.KindString}}}}
+	*typeStateError = wf.Type{Kind: wf.KindMap, Fields: []wf.TypeField{{Name: "type", Type: &wf.Type{Kind: wf.KindString, Enum: []string{"TYPE_UNSPECIFIED", "KMS_ERROR"}}}, {Name: "details", Type: &wf.Type{Kind: wf.KindString}}}}
+	*typeStatus = wf.Type{Kind: wf.KindMap, Fields: []wf.TypeField{{Name: "currentSteps", Type: &wf.Type{Kind: wf.KindList, Elem: typeStep}}}}
+	*typeStep = wf.Type{Kind: wf.KindMap, Fields: []wf.TypeField{{Name: "routine", Type: &wf.Type{Kind: wf.KindString}}, {Name: "step", Type: &wf.Type{Kind: wf.KindString}}}}
+}

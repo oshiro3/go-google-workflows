@@ -53,7 +53,10 @@ const sampleTypes = `package sample
 	labels?: [string]: string
 	parent?: #Thing
 	extra?:  _
+	level?:  #Level
 }
+
+#Level: "LOW" | "HIGH"
 
 #Unused: {a?: string}
 `
@@ -121,6 +124,8 @@ func TestGenerate(t *testing.T) {
 		`{Name: "labels", Type: &wf.Type{Kind: wf.KindMap, Elem: &wf.Type{Kind: wf.KindString}}}`,
 		`{Name: "parent", Type: typeThing}`, // a definition that refers to itself
 		`{Name: "extra", Type: &wf.Type{Kind: wf.KindAny}}`,
+		`{Name: "level", Type: typeLevel}`,
+		`*typeLevel = wf.Type{Kind: wf.KindString, Enum: []string{"LOW", "HIGH"}}`,
 	} {
 		if !strings.Contains(types, want) {
 			t.Errorf("types_gen.go does not contain %q:\n%s", want, types)

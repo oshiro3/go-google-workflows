@@ -310,7 +310,8 @@ func (g *generator) typeOf(v cue.Value) (*typ, error) {
 		}
 		t := &typ{name: name}
 		g.named[name] = t // registered before the fields, so that a definition can refer to itself
-		body, err := g.structure(v)
+		// Expr on a reference returns the reference, which hides the values of an enum.
+		body, err := g.structure(cue.Dereference(v))
 		if err != nil {
 			return nil, fmt.Errorf("#%s: %w", name, err)
 		}

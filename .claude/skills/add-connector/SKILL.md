@@ -47,8 +47,9 @@ Connector methods are defined in CUE by hand and the Go code is generated from i
    - `args`: path and query parameters only. `body` and `connector_params` are reserved.
    - Required `!`, optional `?`. Enum → `"A" | "B"`. `additionalProperties` → `[string]: T`. Array → `[...T]`. `integer` → `int`, `number` → `number`, `string` (including int64 and byte formats) → `string`, `any` → `_`.
    - Leave out fields that the server fills in: `readOnly` in Discovery, or described as not to be set by the caller.
-   - `waits: true` when the call waits for a long-running operation (the response is an `Operation` that the connector polls).
-   - Name definitions after the Discovery schema (`#PubsubMessage`).
+   - `waits: true` when the method's page in the connector reference (`https://docs.cloud.google.com/workflows/docs/reference/googleapis/<service>/<version>/<resource>/<method>`) says "This method waits". Do not infer it from the response type: `executions.create` waits but returns an `Execution`.
+   - Name definitions after the Discovery schema (`#PubsubMessage`). When one schema is both a request and a response, define the response under its own name with the readOnly fields, and the request as `<Name>Input` without them (`#Execution` and `#ExecutionInput`).
+   - A field whose description starts with "Required." is required even when Discovery does not mark it.
 
 3. **For a new service or version**, create `doc.go` like the existing ones:
 
