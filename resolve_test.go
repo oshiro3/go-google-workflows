@@ -56,6 +56,9 @@ func TestResolveViolations(t *testing.T) {
 		{wf.CodeNoMain, wf.Workflow{}, ""},
 		{wf.CodeEmptyName, mainWith(wf.Step{Do: wf.Assign{wf.Set(x, 1)}}), "main/"},
 		{wf.CodeDuplicateStep, mainWith(ok("a"), ok("a")), "main/a"},
+		{wf.CodeReservedStepName, mainWith(wf.Step{Name: "loop", Do: wf.For("i", wf.List{1}, func(wf.Var) wf.Steps {
+			return wf.Steps{ok("break")}
+		})}), "main/loop/break"},
 		{wf.CodeDuplicateParam, wf.Workflow{Main: wf.Subworkflow("main", func(s *wf.SubworkflowDef) wf.Steps {
 			s.Param("a")
 			s.Param("a")
@@ -264,5 +267,65 @@ func TestBindNames(t *testing.T) {
 	}
 	if v.ignored.Bound() {
 		t.Error("unexported field was bound")
+	}
+}
+
+// TestResolveReservedStepNames checks that break and continue are reserved
+// anywhere inside a for loop, and only there.
+func TestResolveReservedStepNames(t *testing.T) {
+	loop := func(s wf.Step) wf.Workflow {
+		return mainWith(wf.Step{Name: "loop", Do: wf.For("i", wf.List{1}, func(wf.Var) wf.Steps { return wf.Steps{s} })})
+	}
+	tests := []struct {
+		name     string
+		w        wf.Workflow
+		reserved bool
+	}{
+		{"break in a loop", loop(ok("break")), true},
+		{"continue in a loop", loop(ok("continue")), true},
+		{"nested steps in a loop", loop(wf.Step{Name: "group", Do: wf.Steps{ok("continue")}}), true},
+		{"outside a loop", mainWith(ok("break"), ok("continue")), false},
+		{"another name in a loop", loop(ok("a")), false},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			_, err := wf.Resolve(tc.w)
+			if !tc.reserved {
+				if err != nil {
+					t.Fatal(err)
+				}
+				return
+			}
+			vs, isVs := errors.AsType[wf.Violations](err)
+			if !isVs || len(vs) != 1 || vs[0].Code != wf.CodeReservedStepName {
+				t.Fatalf("want one %s violation, got %v", wf.CodeReservedStepName, err)
+			}
+		})
+	}
+}
+
+// TestLoopVariableKinds checks that only the index of a for loop has a kind.
+func TestLoopVariableKinds(t *testing.T) {
+	var got []wf.Kind
+	record := func(vs ...wf.Var) wf.Steps {
+		for _, v := range vs {
+			got = append(got, v.Kind())
+		}
+		return wf.Steps{ok("a")}
+	}
+	wf.For("v", wf.List{1}, func(v wf.Var) wf.Steps { return record(v) })
+	wf.For.Index("v", "i", wf.List{1}, func(v, i wf.Var) wf.Steps { return record(v, i) })
+	wf.For.Range("v", 1, 2, func(v wf.Var) wf.Steps { return record(v) })
+	wf.Except("e", func(e wf.Var) wf.Steps { return record(e) })
+	if want := []wf.Kind{wf.KindAny, wf.KindAny, wf.KindInt, wf.KindAny, wf.KindAny}; !slices.Equal(got, want) {
+		t.Errorf("kinds = %v, want %v", got, want)
+	}
+
+	_, err := wf.Resolve(mainWith(wf.Step{Name: "loop", Do: wf.For.Index("v", "i", wf.List{1}, func(_, i wf.Var) wf.Steps {
+		return wf.Steps{{Name: "publish", Do: pubsub.ProjectsTopicsPublish{Topic: i, Body: wf.NewVar("b")}}}
+	})}))
+	vs, isVs := errors.AsType[wf.Violations](err)
+	if !isVs || len(vs) != 1 || vs[0].Code != wf.CodeKindMismatch {
+		t.Fatalf("want one %s violation, got %v", wf.CodeKindMismatch, err)
 	}
 }

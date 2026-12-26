@@ -17,5 +17,17 @@
 ## ResolvedAST と Walk
 
 - ResolvedAST は、解決を通った 1 つのワークフローを表す木である。項目はメソッドで読み、書き換えはできない
-- 利用者の検査は、ResolvedAST を `Walk` でたどって書く。`Walk` は、すべてのノードを定義に書いた順に渡す。ノードの型は、構文の種類ごとに分かれる
+- 利用者の検査は、ResolvedAST を `Walk` でたどって書く。`Walk` は、すべてのノードを定義に書いた順に渡す。ノードの型は、構文の種類ごとに分かれる。型の名前は末尾を `Node` にする
+
+| ノードの型 | 表すもの |
+|---|---|
+| `SubworkflowNode` | `main` とサブワークフロー |
+| `StepNode` | ステップ |
+| `AssignNode`、`CallNode`、`SwitchNode`、`ForNode`、`ParallelNode`、`TryNode`、`ReturnNode`、`RaiseNode` | 同じ名前の構文の本体 |
+| `ConditionNode` | `switch` の条件 1 つ |
+| `BranchNode` | `parallel` のブランチ 1 つ |
+| `ExceptNode` | `try` の `except` |
+| `StepsNode` | 入れ子のステップ列（`steps`） |
+| `JumpNode` | `next` だけを持つステップの本体 |
+
 - ステップには、利用者が目印（`Labels`）を付けられる。go-google-workflows は目印の中身を読まず、YAML にも出力しない。利用者の検査は、目印を ResolvedAST から読んで使う

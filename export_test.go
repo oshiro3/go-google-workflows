@@ -2,7 +2,7 @@ package workflows
 
 // AllCodes lists every Code, so that the tests can check that each one has a test.
 var AllCodes = []Code{
-	CodeNoMain, CodeEmptyName, CodeDuplicateStep, CodeDuplicateParam, CodeInvalidDefault, CodeSubworkflowConflict,
+	CodeNoMain, CodeEmptyName, CodeDuplicateStep, CodeReservedStepName, CodeDuplicateParam, CodeInvalidDefault, CodeSubworkflowConflict,
 	CodeUnknownJump, CodeJumpAcrossBoundary, CodeBreakOutsideFor, CodeNextNotAllowed,
 	CodeNoBody, CodeUnknownBody, CodeUnboundVar, CodeInvalidValue, CodeInvalidStr,
 	CodeInvalidTarget, CodeKindMismatch, CodeAssignCount, CodeSwitchCount, CodeConditionBody,

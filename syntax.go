@@ -94,9 +94,10 @@ var For forFunc = func(value string, in any, body func(Var) Steps) *ForLoop {
 	return &ForLoop{value: v, in: toExpr(in), steps: body(v)}
 }
 
-// Index returns a for loop over in with an index variable.
+// Index returns a for loop over in with an index variable. The index starts
+// at 0 and has KindInt.
 func (forFunc) Index(value, index string, in any, body func(value, index Var) Steps) *ForLoop {
-	v, i := NewVar(value), NewVar(index)
+	v, i := NewVar(value), newKindVar(index, KindInt)
 	return &ForLoop{value: v, index: i, in: toExpr(in), steps: body(v, i)}
 }
 

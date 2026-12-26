@@ -14,6 +14,7 @@ const (
 	CodeNoMain              Code = "no-main"
 	CodeEmptyName           Code = "empty-name"
 	CodeDuplicateStep       Code = "duplicate-step"
+	CodeReservedStepName    Code = "reserved-step-name"
 	CodeDuplicateParam      Code = "duplicate-param"
 	CodeInvalidDefault      Code = "invalid-default"
 	CodeSubworkflowConflict Code = "subworkflow-conflict"
@@ -252,6 +253,10 @@ func (s *scope) step(st Step, parent Path, c ctx) *StepNode {
 		s.r.report(CodeDuplicateStep, p, "step %q is defined twice in subworkflow %q", st.Name, s.sub)
 	default:
 		s.steps[st.Name] = &stepInfo{boundary: c.boundary}
+	}
+	// Workflows defines break and continue as jump targets in every for loop.
+	if c.inFor && (st.Name == Break || st.Name == Continue) {
+		s.r.report(CodeReservedStepName, p, "a step inside a for loop cannot be named %q", st.Name)
 	}
 	if st.Do == nil {
 		if st.Next == "" {

@@ -33,7 +33,7 @@ wf.Except("e", func(e wf.Var) wf.Steps {
 	return wf.Steps{ /* e を使うステップ */ }
 })
 
-// サブワークフロー。型の名前 SubworkflowDef は仮である
+// サブワークフロー
 walk := wf.Subworkflow("walk", func(self *wf.SubworkflowDef) wf.Steps {
 	n := self.Param("n") // params: [n]
 	return wf.Steps{ /* n を使うステップ。self.Call(...) で自分自身を呼べる */ }
@@ -43,7 +43,9 @@ walk := wf.Subworkflow("walk", func(self *wf.SubworkflowDef) wf.Steps {
 walk.Call(wf.Args{"n": 10}).Result(result)
 ```
 
+- 返す値の型は、`wf.For`、`wf.For.Index`、`wf.For.Range` が `*wf.ForLoop`、`wf.Except` が `*wf.ExceptClause`、`wf.Subworkflow` が `*wf.SubworkflowDef` である。`For` と `Except` は関数の名前に使っているので、型には別の名前を付ける
 - `wf.For` は、メソッドを持つ関数の値として定義する。そのため、`wf.For(...)` と `wf.For.Index(...)` の両方を書ける
+- `for` の中のステップには、`break` と `continue` という名前を付けられない。Workflows がジャンプ先として予約しているためで、付けると違反 `reserved-step-name` になる。`for` の外では使える
 - `for`、`except`、サブワークフローのほかの構文は、構造体で書く。`Try` は本体として `Steps` か `Call`（`try` の直下に呼び出しを 1 つ書く形）のどちらか一方と、`Retry` と `Except` を、`Parallel` は `For` か `Branches` を項目として持つ
 - `parallel` のブランチは変数を持たないので、構造体で書く。`Parallel` の `Branches` に、名前とステップ列の組（`wf.Branch{Name, Steps}`）を並べる
 - `for` と `except` が持つ変数の扱いは、[expression](../expression/design.md) の「変数」に書く
