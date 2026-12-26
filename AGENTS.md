@@ -17,13 +17,14 @@ The location and usage of the connector CUE files and their generator are descri
 
 The testing policy is in [doc/testing.md](doc/testing.md).
 
-### Updating the standard library
+### Generated code
 
-1. A person checks the official standard library reference and edits `std/stdlib.json`. For each function, write its name, whether it blocks, whether it is a name used as a value, and its argument names and whether each is optional. Write the date of the check in `checked`. Do not copy descriptions from the reference: its text is CC BY 4.0, and copying it requires attribution.
-2. Run `go generate` in `std`. `tools/stdgen` rewrites `calls_gen.go`, `functions_gen.go` and `values_gen.go`.
-3. Commit the generated files too. The `tools/stdgen` test fails when they do not match `stdlib.json`.
+`std` and `connectors` are generated from hand-maintained definitions. The procedures are skills in `.claude/skills`:
 
-`tools/stdgen` does not read the web. Reflecting the reference in `stdlib.json` is a person's responsibility. The built-in expression functions (`std/helpers.go`) are few, so they are written by hand.
+- [update-stdlib](.claude/skills/update-stdlib/SKILL.md): update `std` to the latest standard library reference
+- [add-connector](.claude/skills/add-connector/SKILL.md): add a connector method, service or version
+
+Do not edit `*_gen.go` by hand. Commit the generated files; tests fail when they do not match their definitions.
 
 ### Commit messages
 
