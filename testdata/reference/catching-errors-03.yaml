@@ -1,0 +1,24 @@
+# Source: https://docs.cloud.google.com/workflows/docs/reference/syntax/catching-errors
+# Copied verbatim on 2026-12-26. Code samples are licensed under the Apache 2.0 License.
+
+  - read_item:
+      try:
+          call: http.get
+          args:
+              url: https://host.com/api
+          result: api_response
+      except:
+          as: e
+          steps:
+              - known_errors:
+                  switch:
+                  - condition: ${not("HttpError" in e.tags)}
+                    return: "Connection problem."
+                  - condition: ${e.code == 404}
+                    return: "Sorry, URL wasn't found."
+                  - condition: ${e.code == 403}
+                    return: "Authentication error."
+              - unhandled_exception:
+                  raise: ${e}
+  - url_found:
+      return: ${api_response.body}

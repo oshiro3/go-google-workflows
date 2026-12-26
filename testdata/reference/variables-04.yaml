@@ -1,0 +1,15 @@
+# Source: https://docs.cloud.google.com/workflows/docs/reference/syntax/variables
+# Copied verbatim on 2026-12-26. Code samples are licensed under the Apache 2.0 License.
+
+  main:
+    steps:
+    - fail:
+        try:
+            call: http.get
+            args:
+                url: https://foo.bar
+            result: nope
+        except:
+            as: e
+    - returnError:
+            return: ${e}

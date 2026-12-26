@@ -1,0 +1,7 @@
+# Source: https://docs.cloud.google.com/workflows/docs/reference/syntax/raising-errors
+# Copied verbatim on 2026-12-26. Code samples are licensed under the Apache 2.0 License.
+
+  - step_a:
+      raise:
+          code: 55
+          message: "Something went wrong."

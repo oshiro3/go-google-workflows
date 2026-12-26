@@ -1,0 +1,25 @@
+# Source: https://docs.cloud.google.com/workflows/docs/reference/syntax/parallel-steps
+# Copied verbatim on 2026-12-26. Code samples are licensed under the Apache 2.0 License.
+
+  - parent:
+      parallel:
+        concurrency_limit: 2
+        for:
+          range: [1, 3]
+          value: i
+          steps:
+            - parentHttpCall:
+                call: http.get
+                args:
+                  url: "www.foo.com"
+            - nestedChild:
+                parallel:
+                  concurrency_limit: 4
+                  for:
+                    range: [1, 5]
+                    value: j
+                    steps:
+                      - childHttpCall:
+                          call: http.get
+                          args:
+                            url: "www.bar.com"

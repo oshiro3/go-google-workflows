@@ -1,0 +1,28 @@
+# Source: https://docs.cloud.google.com/workflows/docs/reference/syntax/parallel-steps
+# Copied verbatim on 2026-12-26. Code samples are licensed under the Apache 2.0 License.
+
+main:
+  params: [args]
+  steps:
+    - init:
+        assign:
+          - user: {}
+          - notification: {}
+    - parallelStep:
+        parallel:
+          shared: [user, notification]
+          branches:
+            - getUser:
+                steps:
+                  - getUserCall:
+                      call: http.get
+                      args:
+                        url: ${"https://example.com/users/" + args.userId}
+                      result: user
+            - getNotification:
+                steps:
+                  - getNotificationCall:
+                      call: http.get
+                      args:
+                        url: ${"https://example.com/notification/" + args.notificationId}
+                      result: notification

@@ -1,0 +1,26 @@
+# Source: https://docs.cloud.google.com/workflows/docs/reference/syntax/parallel-steps
+# Copied verbatim on 2026-12-26. Code samples are licensed under the Apache 2.0 License.
+
+main:
+  params: [args]
+  steps:
+    - init:
+        assign:
+          - total: 0
+    - countComments:
+        parallel:
+          shared: [total]    # allows child branch to write to this variable
+          for:
+            value: postId
+            in: ${args.posts}
+            steps:
+              - getPostCommentCount:
+                  call: http.get
+                  args:
+                    url: ${"https://example.com/postComments/" + postId}
+                  result: numComments
+              - add:
+                  assign:
+                    - total: ${total + numComments}
+    - done:
+        return: ${total}

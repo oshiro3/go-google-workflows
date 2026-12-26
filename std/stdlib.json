@@ -1,0 +1,855 @@
+{
+  "checked": "2026-12-26",
+  "functions": [
+    {
+      "name": "base64.decode",
+      "blocking": false,
+      "args": [
+        {
+          "name": "data",
+          "optional": false
+        },
+        {
+          "name": "padding",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "name": "base64.encode",
+      "blocking": false,
+      "args": [
+        {
+          "name": "data",
+          "optional": false
+        },
+        {
+          "name": "padding",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "name": "events.await_callback",
+      "blocking": true,
+      "args": [
+        {
+          "name": "callback",
+          "optional": false
+        },
+        {
+          "name": "timeout",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "name": "events.create_callback_endpoint",
+      "blocking": false,
+      "args": [
+        {
+          "name": "http_callback_method",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "name": "experimental.executions.execution_error",
+      "blocking": false,
+      "args": [
+        {
+          "name": "execution",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "name": "experimental.executions.map",
+      "blocking": true,
+      "args": [
+        {
+          "name": "workflow_id",
+          "optional": false
+        },
+        {
+          "name": "arguments",
+          "optional": true
+        },
+        {
+          "name": "timeout",
+          "optional": true
+        },
+        {
+          "name": "location",
+          "optional": true
+        },
+        {
+          "name": "project_id",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "name": "experimental.executions.run",
+      "blocking": true,
+      "args": [
+        {
+          "name": "workflow_id",
+          "optional": false
+        },
+        {
+          "name": "location",
+          "optional": true
+        },
+        {
+          "name": "project_id",
+          "optional": true
+        },
+        {
+          "name": "argument",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "name": "hash.compute_checksum",
+      "blocking": false,
+      "args": [
+        {
+          "name": "data",
+          "optional": false
+        },
+        {
+          "name": "algorithm",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "name": "hash.compute_hmac",
+      "blocking": false,
+      "args": [
+        {
+          "name": "key",
+          "optional": false
+        },
+        {
+          "name": "data",
+          "optional": false
+        },
+        {
+          "name": "algorithm",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "name": "http.default_retry",
+      "value": true
+    },
+    {
+      "name": "http.default_retry_non_idempotent",
+      "value": true
+    },
+    {
+      "name": "http.default_retry_predicate",
+      "value": true
+    },
+    {
+      "name": "http.default_retry_predicate_non_idempotent",
+      "value": true
+    },
+    {
+      "name": "http.delete",
+      "blocking": true,
+      "args": [
+        {
+          "name": "url",
+          "optional": false
+        },
+        {
+          "name": "timeout",
+          "optional": true
+        },
+        {
+          "name": "body",
+          "optional": true
+        },
+        {
+          "name": "headers",
+          "optional": true
+        },
+        {
+          "name": "query",
+          "optional": true
+        },
+        {
+          "name": "auth",
+          "optional": true
+        },
+        {
+          "name": "private_service_name",
+          "optional": true
+        },
+        {
+          "name": "ca_certificate",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "name": "http.get",
+      "blocking": true,
+      "args": [
+        {
+          "name": "url",
+          "optional": false
+        },
+        {
+          "name": "timeout",
+          "optional": true
+        },
+        {
+          "name": "headers",
+          "optional": true
+        },
+        {
+          "name": "query",
+          "optional": true
+        },
+        {
+          "name": "auth",
+          "optional": true
+        },
+        {
+          "name": "private_service_name",
+          "optional": true
+        },
+        {
+          "name": "ca_certificate",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "name": "http.patch",
+      "blocking": true,
+      "args": [
+        {
+          "name": "url",
+          "optional": false
+        },
+        {
+          "name": "timeout",
+          "optional": true
+        },
+        {
+          "name": "body",
+          "optional": true
+        },
+        {
+          "name": "headers",
+          "optional": true
+        },
+        {
+          "name": "query",
+          "optional": true
+        },
+        {
+          "name": "auth",
+          "optional": true
+        },
+        {
+          "name": "private_service_name",
+          "optional": true
+        },
+        {
+          "name": "ca_certificate",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "name": "http.post",
+      "blocking": true,
+      "args": [
+        {
+          "name": "url",
+          "optional": false
+        },
+        {
+          "name": "timeout",
+          "optional": true
+        },
+        {
+          "name": "body",
+          "optional": true
+        },
+        {
+          "name": "headers",
+          "optional": true
+        },
+        {
+          "name": "query",
+          "optional": true
+        },
+        {
+          "name": "auth",
+          "optional": true
+        },
+        {
+          "name": "private_service_name",
+          "optional": true
+        },
+        {
+          "name": "ca_certificate",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "name": "http.put",
+      "blocking": true,
+      "args": [
+        {
+          "name": "url",
+          "optional": false
+        },
+        {
+          "name": "timeout",
+          "optional": true
+        },
+        {
+          "name": "body",
+          "optional": true
+        },
+        {
+          "name": "headers",
+          "optional": true
+        },
+        {
+          "name": "query",
+          "optional": true
+        },
+        {
+          "name": "auth",
+          "optional": true
+        },
+        {
+          "name": "private_service_name",
+          "optional": true
+        },
+        {
+          "name": "ca_certificate",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "name": "http.request",
+      "blocking": true,
+      "args": [
+        {
+          "name": "method",
+          "optional": false
+        },
+        {
+          "name": "url",
+          "optional": false
+        },
+        {
+          "name": "timeout",
+          "optional": true
+        },
+        {
+          "name": "body",
+          "optional": true
+        },
+        {
+          "name": "headers",
+          "optional": true
+        },
+        {
+          "name": "query",
+          "optional": true
+        },
+        {
+          "name": "auth",
+          "optional": true
+        },
+        {
+          "name": "private_service_name",
+          "optional": true
+        },
+        {
+          "name": "ca_certificate",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "name": "json.decode",
+      "blocking": false,
+      "args": [
+        {
+          "name": "data",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "name": "json.encode",
+      "blocking": false,
+      "args": [
+        {
+          "name": "data",
+          "optional": false
+        },
+        {
+          "name": "indent",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "name": "json.encode_to_string",
+      "blocking": false,
+      "args": [
+        {
+          "name": "data",
+          "optional": false
+        },
+        {
+          "name": "indent",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "name": "list.concat",
+      "blocking": false,
+      "args": [
+        {
+          "name": "objs",
+          "optional": false
+        },
+        {
+          "name": "val",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "name": "list.prepend",
+      "blocking": false,
+      "args": [
+        {
+          "name": "objs",
+          "optional": false
+        },
+        {
+          "name": "val",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "name": "map.delete",
+      "blocking": false,
+      "args": [
+        {
+          "name": "map",
+          "optional": false
+        },
+        {
+          "name": "key",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "name": "map.get",
+      "blocking": false,
+      "args": [
+        {
+          "name": "map",
+          "optional": false
+        },
+        {
+          "name": "keys",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "name": "map.merge",
+      "blocking": false,
+      "args": [
+        {
+          "name": "first",
+          "optional": false
+        },
+        {
+          "name": "second",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "name": "map.merge_nested",
+      "blocking": false,
+      "args": [
+        {
+          "name": "first",
+          "optional": false
+        },
+        {
+          "name": "second",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "name": "math.abs",
+      "blocking": false,
+      "args": [
+        {
+          "name": "x",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "name": "math.floor",
+      "blocking": false,
+      "args": [
+        {
+          "name": "x",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "name": "math.max",
+      "blocking": false,
+      "args": [
+        {
+          "name": "x",
+          "optional": false
+        },
+        {
+          "name": "y",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "name": "math.min",
+      "blocking": false,
+      "args": [
+        {
+          "name": "x",
+          "optional": false
+        },
+        {
+          "name": "y",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "name": "retry.always",
+      "value": true
+    },
+    {
+      "name": "retry.default_backoff",
+      "value": true
+    },
+    {
+      "name": "retry.never",
+      "value": true
+    },
+    {
+      "name": "sys.get_env",
+      "blocking": false,
+      "args": [
+        {
+          "name": "name",
+          "optional": false
+        },
+        {
+          "name": "default",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "name": "sys.log",
+      "blocking": true,
+      "args": [
+        {
+          "name": "data",
+          "optional": true
+        },
+        {
+          "name": "severity",
+          "optional": true
+        },
+        {
+          "name": "text",
+          "optional": true
+        },
+        {
+          "name": "json",
+          "optional": true
+        },
+        {
+          "name": "timeout",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "name": "sys.now",
+      "blocking": false,
+      "args": []
+    },
+    {
+      "name": "sys.sleep",
+      "blocking": true,
+      "args": [
+        {
+          "name": "seconds",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "name": "sys.sleep_until",
+      "blocking": false,
+      "args": [
+        {
+          "name": "time",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "name": "text.decode",
+      "blocking": false,
+      "args": [
+        {
+          "name": "data",
+          "optional": false
+        },
+        {
+          "name": "charset",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "name": "text.encode",
+      "blocking": false,
+      "args": [
+        {
+          "name": "text",
+          "optional": false
+        },
+        {
+          "name": "charset",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "name": "text.find_all",
+      "blocking": false,
+      "args": [
+        {
+          "name": "source",
+          "optional": false
+        },
+        {
+          "name": "substr",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "name": "text.find_all_regex",
+      "blocking": false,
+      "args": [
+        {
+          "name": "source",
+          "optional": false
+        },
+        {
+          "name": "regexp",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "name": "text.match_regex",
+      "blocking": false,
+      "args": [
+        {
+          "name": "source",
+          "optional": false
+        },
+        {
+          "name": "regexp",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "name": "text.replace_all",
+      "blocking": false,
+      "args": [
+        {
+          "name": "source",
+          "optional": false
+        },
+        {
+          "name": "substr",
+          "optional": false
+        },
+        {
+          "name": "repl",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "name": "text.replace_all_regex",
+      "blocking": false,
+      "args": [
+        {
+          "name": "source",
+          "optional": false
+        },
+        {
+          "name": "regexp",
+          "optional": false
+        },
+        {
+          "name": "repl",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "name": "text.split",
+      "blocking": false,
+      "args": [
+        {
+          "name": "source",
+          "optional": false
+        },
+        {
+          "name": "separator",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "name": "text.substring",
+      "blocking": false,
+      "args": [
+        {
+          "name": "source",
+          "optional": false
+        },
+        {
+          "name": "start",
+          "optional": false
+        },
+        {
+          "name": "end",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "name": "text.to_lower",
+      "blocking": false,
+      "args": [
+        {
+          "name": "source",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "name": "text.to_upper",
+      "blocking": false,
+      "args": [
+        {
+          "name": "source",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "name": "text.url_decode",
+      "blocking": false,
+      "args": [
+        {
+          "name": "source",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "name": "text.url_encode",
+      "blocking": false,
+      "args": [
+        {
+          "name": "source",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "name": "text.url_encode_plus",
+      "blocking": false,
+      "args": [
+        {
+          "name": "source",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "name": "time.format",
+      "blocking": false,
+      "args": [
+        {
+          "name": "seconds",
+          "optional": false
+        },
+        {
+          "name": "timezone",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "name": "time.parse",
+      "blocking": false,
+      "args": [
+        {
+          "name": "value",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "name": "uuid.generate",
+      "blocking": false,
+      "args": []
+    }
+  ]
+}

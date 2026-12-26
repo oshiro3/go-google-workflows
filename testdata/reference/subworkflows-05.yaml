@@ -1,0 +1,25 @@
+# Source: https://docs.cloud.google.com/workflows/docs/reference/syntax/subworkflows
+# Copied verbatim on 2026-12-26. Code samples are licensed under the Apache 2.0 License.
+
+  main:
+      steps:
+          - call_subworkflow:
+              call: name_message
+              args:
+                  first_name: "Ada"
+                  last_name: "Lovelace"
+              result: output
+          - call_subworkflow2:
+              call: name_message
+              args:
+                  first_name: "Sherlock"
+                  last_name: "Holmes"
+              result: output2
+          - return_message:
+              return: ${output + " " + output2}
+
+  name_message:
+      params: [first_name, last_name, country: "England"]
+      steps:
+          - prepareMessage:
+              return: ${"Hello " + first_name + " " + last_name + " from " + country + "."}
