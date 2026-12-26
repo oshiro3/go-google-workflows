@@ -265,7 +265,7 @@ func (g *generator) method(name string, v cue.Value) (method, error) {
 		return m, fmt.Errorf("call: %w", err)
 	}
 	if !strings.HasPrefix(call, "googleapis.") {
-		return m, fmt.Errorf("call %q does not start with googleapis.", call)
+		return m, fmt.Errorf("call %q does not start with %q", call, "googleapis.")
 	}
 	m.call = call
 	if w := v.LookupPath(cue.ParsePath("waits")); w.Exists() {

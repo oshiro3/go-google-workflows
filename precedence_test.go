@@ -135,7 +135,7 @@ func TestOfficialOrderMatchesTable(t *testing.T) {
 			t.Errorf("operator %q is not in the reference table", op)
 		}
 	}
-	if !(precMul < precNeg && precNeg < precNot && precNot < precAccess) {
+	if precMul >= precNeg || precNeg >= precNot || precNot >= precAccess {
 		t.Errorf("unary order must be * < unary minus < not < access, got %d %d %d %d", precMul, precNeg, precNot, precAccess)
 	}
 }
