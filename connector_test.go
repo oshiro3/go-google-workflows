@@ -157,3 +157,92 @@ func TestWorkflowExecutionsRun(t *testing.T) {
 		})
 	}
 }
+
+// resultCall is a connector call with a hand-written result type.
+type resultCall struct{ result wf.Variable }
+
+func (resultCall) StepBody() {}
+func (c resultCall) CallSpec() wf.CallSpec {
+	str := &wf.Type{Kind: wf.KindString}
+	return wf.CallSpec{Kind: wf.CallConnector, Name: "googleapis.sample.v1.things.get", Result: c.result, ResultType: &wf.Type{
+		Kind: wf.KindMap, Fields: []wf.TypeField{
+			{Name: "name", Type: str},
+			{Name: "labels", Type: &wf.Type{Kind: wf.KindMap, Elem: str}},
+			{Name: "parts", Type: &wf.Type{Kind: wf.KindList, Elem: &wf.Type{Kind: wf.KindMap, Fields: []wf.TypeField{{Name: "id", Type: str}}}}},
+			{Name: "extra", Type: &wf.Type{Kind: wf.KindAny}},
+		},
+	}}
+}
+
+func TestConnectorResultPaths(t *testing.T) {
+	res, key, out := wf.NewVar("res"), wf.NewVar("key"), wf.NewVar("out")
+	use := func(v any) wf.Step { return wf.Step{Name: "use", Do: wf.Assign{wf.Set(out, v)}} }
+	get := wf.Step{Name: "get", Do: resultCall{result: res}}
+
+	tests := []struct {
+		name  string
+		steps []wf.Step
+		code  wf.Code // empty when the workflow is valid
+		text  string
+	}{
+		{"field", []wf.Step{get, use(res.Field("name"))}, "", ""},
+		{"index and field in a list", []wf.Step{get, use(res.Field("parts").Index(0).Field("id"))}, "", ""},
+		{"inside an expression", []wf.Step{get, use(wf.Add(res.Field("parts").Index(wf.Sub(wf.NewVar("n"), 1)).Field("id"), "!"))}, "", ""},
+		{"free-key map", []wf.Step{get, use(res.Field("labels").Field("anything"))}, "", ""},
+		{"value of kind any", []wf.Step{get, use(res.Field("extra").Field("a").Index(3))}, "", ""},
+		{"index that is not a literal", []wf.Step{get, use(res.Index(key))}, "", ""},
+		{"unknown field", []wf.Step{get, use(res.Field("nmae"))}, wf.CodeUnknownField, `res has no field "nmae"`},
+		{"unknown field in a list element", []wf.Step{get, use(res.Field("parts").Index(0).Field("ID"))}, wf.CodeUnknownField, `res.parts[0] has no field "ID"`},
+		{"unknown key as an index", []wf.Step{get, use(res.Index("nmae"))}, wf.CodeUnknownField, `res has no field "nmae"`},
+		{"field of a string", []wf.Step{get, use(res.Field("name").Field("first"))}, wf.CodeKindMismatch, `res.name is string and has no field "first"`},
+		{"field of a list", []wf.Step{get, use(res.Field("parts").Field("id"))}, wf.CodeKindMismatch, `res.parts is list`},
+		{"index of a string", []wf.Step{get, use(res.Field("name").Index(0))}, wf.CodeKindMismatch, "res.name is string and cannot be indexed"},
+		{"used before the call", []wf.Step{use(res.Field("nmae")), get}, wf.CodeUnknownField, `res has no field "nmae"`},
+		{"assigned elsewhere", []wf.Step{get, {Name: "set", Do: wf.Assign{wf.Set(res, wf.Map{})}}, use(res.Field("nmae"))}, "", ""},
+		{"field assigned elsewhere", []wf.Step{get, {Name: "set", Do: wf.Assign{wf.Set(res.Field("nmae"), 1)}}}, "", ""},
+		{"result of two calls", []wf.Step{get, {Name: "get2", Do: resultCall{result: res}}, use(res.Field("nmae"))}, "", ""},
+		{"generated type", []wf.Step{
+			{Name: "publish", Do: pubsub.ProjectsTopicsPublish{Topic: "t", Body: wf.NewVar("b"), Result: res}},
+			use(res.Field("messageId")),
+		}, wf.CodeUnknownField, `res has no field "messageId" (the result of googleapis.pubsub.v1.projects.topics.publish)`},
+		{"result of kind any", []wf.Step{
+			{Name: "run", Do: workflowexecutions.ProjectsLocationsWorkflowsExecutionsRun{WorkflowID: "w", Result: res}},
+			use(res.Field("anything")),
+		}, "", ""},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			_, err := wf.Resolve(mainWith(tc.steps...))
+			if tc.code == "" {
+				if err != nil {
+					t.Fatal(err)
+				}
+				return
+			}
+			var vs wf.Violations
+			if !errors.As(err, &vs) || len(vs) != 1 || vs[0].Code != tc.code || !strings.Contains(vs[0].Message, tc.text) {
+				t.Fatalf("want one %s violation containing %q, got %v", tc.code, tc.text, err)
+			}
+		})
+	}
+}
+
+// TestConnectorResultPathsPerSubworkflow checks that a result type binds a
+// variable only in the subworkflow that makes the call.
+func TestConnectorResultPathsPerSubworkflow(t *testing.T) {
+	res := wf.NewVar("res")
+	other := wf.Subworkflow("other", func(self *wf.SubworkflowDef) wf.Steps {
+		p := self.Param("p")
+		return wf.Steps{
+			{Name: "a", Do: wf.Assign{wf.Set(res, p)}},
+			{Name: "b", Do: wf.Assign{wf.Set(wf.NewVar("x"), res.Field("nmae"))}},
+		}
+	})
+	_, err := wf.Resolve(mainWith(
+		wf.Step{Name: "get", Do: resultCall{result: res}},
+		wf.Step{Name: "call", Do: other.Call(wf.Args{"p": res.Field("name")})},
+	))
+	if err != nil {
+		t.Fatal(err)
+	}
+}

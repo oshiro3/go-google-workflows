@@ -134,7 +134,7 @@ func (r *resolver) subworkflow(def *SubworkflowDef) *SubworkflowNode {
 	if def.name == "" {
 		r.report(CodeEmptyName, p, "a subworkflow has no name")
 	}
-	s := &scope{r: r, sub: def.name, steps: map[string]*stepInfo{}, assigned: map[string]bool{}}
+	s := &scope{r: r, sub: def.name, steps: map[string]*stepInfo{}, assigned: map[string]bool{}, writes: map[string]int{}, results: map[string]resultBinding{}}
 	for _, v := range def.params {
 		if !v.Bound() {
 			r.report(CodeEmptyName, p, "a parameter has no name")
@@ -145,6 +145,7 @@ func (r *resolver) subworkflow(def *SubworkflowDef) *SubworkflowNode {
 		}
 		n.params = append(n.params, v.Name())
 		s.assigned[v.Name()] = true
+		s.write(v.Name())
 		if d, ok := def.defaults[v.Name()]; ok {
 			e := s.value(d, p)
 			if !isLiteral(e) {
@@ -158,6 +159,7 @@ func (r *resolver) subworkflow(def *SubworkflowDef) *SubworkflowNode {
 	}
 	n.steps = s.steps_(def.steps, p, ctx{boundary: 0})
 	s.checkJumps()
+	s.checkResultPaths()
 	return n
 }
 
@@ -219,6 +221,12 @@ type scope struct {
 	jumps      []jump
 	assigned   map[string]bool
 	boundaries int
+	// writes counts the assignments to each variable, results holds the
+	// variables that receive a call result of a known type, and uses holds
+	// the field and index paths from variables. See resulttype.go.
+	writes  map[string]int
+	results map[string]resultBinding
+	uses    []refUse
 }
 
 func (s *scope) newBoundary() int {
@@ -353,6 +361,7 @@ func (s *scope) assigned_(v Var, p Path, c ctx) {
 	if !v.Bound() {
 		return
 	}
+	s.write(v.Name())
 	if c.inParallel && c.outer[v.Name()] && !c.shared[v.Name()] {
 		s.r.report(CodeParallelNotShared, p, "variable %q of the parent scope is assigned in a parallel step but is not shared", v.Name())
 	}
@@ -414,6 +423,8 @@ func (s *scope) forNode(f *ForLoop, p Path, c ctx) *ForNode {
 	} else {
 		n.in = s.value(f.in, p)
 	}
+	s.write(n.value)
+	s.write(n.index)
 	inner := c
 	inner.boundary = s.newBoundary()
 	inner.inFor = true
@@ -449,6 +460,7 @@ func (s *scope) try(t Try, p Path, c ctx) *TryNode {
 	}
 	if t.Except != nil {
 		e := &ExceptNode{as: t.Except.as.Name()}
+		s.write(e.as)
 		e.steps = s.steps_(t.Except.steps, p, c)
 		n.except = e
 	}
@@ -588,6 +600,9 @@ func (s *scope) call(cs CallSpec, p Path, c ctx) *CallNode {
 		result = cs.Result.variable()
 	}
 	n.result = s.result(result, p, c)
+	if n.result != "" && cs.ResultType != nil {
+		s.results[n.result] = resultBinding{call: cs.Name, t: cs.ResultType}
+	}
 	return n
 }
 
@@ -671,21 +686,24 @@ func (s *scope) expr(e Expr, p Path) {
 		}
 	case rawExpr:
 		s.r.ast.rawExprs = append(s.r.ast.rawExprs, slices.Clone(p))
-	case fieldExpr, indexExpr, unaryExpr, binaryExpr, funcExpr:
+	case fieldExpr, indexExpr:
+		s.ref(e, p)
+		s.checkLength(e, p)
+	case unaryExpr, binaryExpr, funcExpr:
 		s.exprTree(e, p)
-		if l := len(renderExprForLength(e)); l > maxExprLen {
-			s.r.report(CodeExprTooLong, p, "an expression is %d characters long; the limit is %d", l, maxExprLen)
-		}
+		s.checkLength(e, p)
+	}
+}
+
+// checkLength reports an expression longer than the Workflows limit.
+func (s *scope) checkLength(e Expr, p Path) {
+	if l := len(renderExprForLength(e)); l > maxExprLen {
+		s.r.report(CodeExprTooLong, p, "an expression is %d characters long; the limit is %d", l, maxExprLen)
 	}
 }
 
 func (s *scope) exprTree(e Expr, p Path) {
 	switch x := e.(type) {
-	case fieldExpr:
-		s.expr(x.x, p)
-	case indexExpr:
-		s.expr(x.x, p)
-		s.expr(x.i, p)
 	case unaryExpr:
 		s.expr(x.x, p)
 	case binaryExpr:
